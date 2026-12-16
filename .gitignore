@@ -1,0 +1,11 @@
+node_modules/
+.npm-cache/
+.tmp/
+.browsers/
+dist/
+dist-e2e/
+coverage/
+playwright-report/
+test-results/
+*.freedom-backup.json
+*.local

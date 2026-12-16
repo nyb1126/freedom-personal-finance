@@ -1,0 +1,1241 @@
+{
+  "fixtureVersion": 1,
+  "unit": "CNY cents",
+  "projectionDefaults": {
+    "referenceBirthMonth": "1996-01",
+    "baselineMonth": "2026-01",
+    "retirementMonth": "2026-02",
+    "endMonth": "2026-03",
+    "mode": "SIMPLE",
+    "initialAssetCents": 0,
+    "workSavingCents": 0,
+    "retirementExpenseCents": 0,
+    "workReturnBps": 0,
+    "retiredReturnBps": 0,
+    "inflationBps": 0,
+    "savingGrowthBps": 0,
+    "reserveCents": 0,
+    "workExpenseCents": 0,
+    "workExpenseGrowthBps": 0,
+    "incomeStreams": [],
+    "events": [],
+    "shocks": []
+  },
+  "assets": [
+    {
+      "id": "A_base",
+      "input": [
+        {
+          "kind": "ASSET",
+          "category": "BANK_DEMAND",
+          "balanceCents": 20000000,
+          "retirementEligible": true,
+          "liquidity": "IMMEDIATE"
+        },
+        {
+          "kind": "ASSET",
+          "category": "BANK_TERM",
+          "balanceCents": 30000000,
+          "retirementEligible": true,
+          "liquidity": "TERM"
+        },
+        {
+          "kind": "ASSET",
+          "category": "FUND",
+          "balanceCents": 20000000,
+          "retirementEligible": true,
+          "liquidity": "MARKET"
+        },
+        {
+          "kind": "ASSET",
+          "category": "CAR",
+          "balanceCents": 15000000,
+          "retirementEligible": false,
+          "liquidity": "RESTRICTED"
+        },
+        {
+          "kind": "LIABILITY",
+          "category": "CAR_LOAN",
+          "balanceCents": 5000000,
+          "retirementEligible": false,
+          "liquidity": "RESTRICTED"
+        }
+      ],
+      "expected": {
+        "assetsCents": 85000000,
+        "liabilitiesCents": 5000000,
+        "netWorthCents": 80000000,
+        "eligibleGrossCents": 70000000,
+        "eligibleNetCents": 65000000,
+        "immediateCents": 20000000
+      }
+    }
+  ],
+  "cashflow": [
+    {
+      "id": "C_base",
+      "input": [
+        {
+          "kind": "INCOME",
+          "categoryCode": "SALARY",
+          "amountCents": 2000000
+        },
+        {
+          "kind": "EXPENSE",
+          "categoryCode": "OTHER_EXPENSE",
+          "amountCents": 800000
+        },
+        {
+          "kind": "CAPITAL_OUT",
+          "categoryCode": "LOAN_PRINCIPAL",
+          "amountCents": 300000
+        },
+        {
+          "kind": "TRANSFER",
+          "categoryCode": "INTERNAL",
+          "amountCents": 500000
+        }
+      ],
+      "expected": {
+        "incomeCents": 2000000,
+        "expenseCents": 800000,
+        "capitalInCents": 0,
+        "capitalOutCents": 300000,
+        "savingCents": 1200000,
+        "cashSurplusCents": 900000,
+        "savingRate": 0.6
+      }
+    },
+    {
+      "id": "C_no_income",
+      "input": [
+        {
+          "kind": "EXPENSE",
+          "categoryCode": "FOOD",
+          "amountCents": 10000
+        }
+      ],
+      "expected": {
+        "incomeCents": 0,
+        "expenseCents": 10000,
+        "capitalInCents": 0,
+        "capitalOutCents": 0,
+        "savingCents": -10000,
+        "cashSurplusCents": -10000,
+        "savingRate": null
+      }
+    }
+  ],
+  "projection": [
+    {
+      "id": "P01_zero_return_exact_depletion",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 100000,
+        "workSavingCents": 20000,
+        "retirementExpenseCents": 60000,
+        "endMonth": "2026-04",
+        "reserveCents": 10000
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 100000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 20000,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 120000,
+            "realClosingCents": 120000
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 120000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 60000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 60000,
+            "shortfallCents": 0,
+            "closingCents": 60000,
+            "realClosingCents": 60000
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 60000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 60000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 60000,
+            "shortfallCents": 0,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-04",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 60000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 60000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          }
+        ],
+        "retirementOpeningCents": 120000,
+        "retirementOpeningRealCents": 120000,
+        "firstRetirementBaseExpenseCents": 60000,
+        "firstShortfallMonth": "2026-04",
+        "firstZeroBalanceMonth": "2026-03",
+        "firstBelowReserveMonth": "2026-03",
+        "finalBalanceCents": 0,
+        "totalShortfallCents": 60000,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P02_immediate_retirement",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 10000,
+        "retirementMonth": "2026-01",
+        "retirementExpenseCents": 7000
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 7000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 7000,
+            "shortfallCents": 0,
+            "closingCents": 3000,
+            "realClosingCents": 3000
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 3000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 7000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 3000,
+            "shortfallCents": 4000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 7000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 7000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          }
+        ],
+        "retirementOpeningCents": 10000,
+        "retirementOpeningRealCents": 10000,
+        "firstRetirementBaseExpenseCents": 7000,
+        "firstShortfallMonth": "2026-02",
+        "firstZeroBalanceMonth": "2026-02",
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 0,
+        "totalShortfallCents": 11000,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P03_effective_annual_rate",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 10000000,
+        "workReturnBps": 1268,
+        "retiredReturnBps": 1268,
+        "retirementMonth": "2026-03",
+        "retirementExpenseCents": 0,
+        "endMonth": "2026-03"
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 10000000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 99981,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 10099981,
+            "realClosingCents": 10099981
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 10099981,
+            "shockLossCents": 0,
+            "investmentReturnCents": 100981,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 10200962,
+            "realClosingCents": 10200962
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10200962,
+            "shockLossCents": 0,
+            "investmentReturnCents": 101991,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 10302953,
+            "realClosingCents": 10302953
+          }
+        ],
+        "retirementOpeningCents": 10200962,
+        "retirementOpeningRealCents": 10200962,
+        "firstRetirementBaseExpenseCents": 0,
+        "firstShortfallMonth": null,
+        "firstZeroBalanceMonth": null,
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 10302953,
+        "totalShortfallCents": 0,
+        "totalReturnCents": 302953,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P04_inflation_and_saving_growth",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 70000000,
+        "workSavingCents": 1200000,
+        "retirementExpenseCents": 800000,
+        "retirementMonth": "2026-03",
+        "endMonth": "2026-05",
+        "workReturnBps": 300,
+        "retiredReturnBps": 200,
+        "inflationBps": 200,
+        "savingGrowthBps": 300
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 70000000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 172639,
+            "baseInCents": 1200000,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 71372639,
+            "realClosingCents": 71254956
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 71372639,
+            "shockLossCents": 0,
+            "investmentReturnCents": 176024,
+            "baseInCents": 1202960,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 72751623,
+            "realClosingCents": 72511907
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 72751623,
+            "shockLossCents": 0,
+            "investmentReturnCents": 120155,
+            "baseInCents": 0,
+            "baseOutCents": 802645,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 802645,
+            "shortfallCents": 0,
+            "closingCents": 72069133,
+            "realClosingCents": 71713225
+          },
+          {
+            "month": "2026-04",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 72069133,
+            "shockLossCents": 0,
+            "investmentReturnCents": 119028,
+            "baseInCents": 0,
+            "baseOutCents": 803970,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 803970,
+            "shortfallCents": 0,
+            "closingCents": 71384191,
+            "realClosingCents": 70914545
+          },
+          {
+            "month": "2026-05",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 71384191,
+            "shockLossCents": 0,
+            "investmentReturnCents": 117897,
+            "baseInCents": 0,
+            "baseOutCents": 805298,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 805298,
+            "shortfallCents": 0,
+            "closingCents": 70696790,
+            "realClosingCents": 70115864
+          }
+        ],
+        "retirementOpeningCents": 72751623,
+        "retirementOpeningRealCents": 72511907,
+        "firstRetirementBaseExpenseCents": 802645,
+        "firstShortfallMonth": null,
+        "firstZeroBalanceMonth": null,
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 70696790,
+        "totalShortfallCents": 0,
+        "totalReturnCents": 705743,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P05_negative_work_saving",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 10000,
+        "workSavingCents": -12000,
+        "retirementExpenseCents": 5000
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 10000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 12000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 10000,
+            "shortfallCents": 2000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 5000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 5000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 5000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 5000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          }
+        ],
+        "retirementOpeningCents": 0,
+        "retirementOpeningRealCents": 0,
+        "firstRetirementBaseExpenseCents": 5000,
+        "firstShortfallMonth": "2026-01",
+        "firstZeroBalanceMonth": "2026-01",
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 0,
+        "totalShortfallCents": 12000,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P06_zero_start_recovery",
+      "minimumMilestone": "M3",
+      "input": {
+        "initialAssetCents": 0,
+        "workSavingCents": 10000,
+        "retirementExpenseCents": 1000
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 10000,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 10000,
+            "realClosingCents": 10000
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 1000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 1000,
+            "shortfallCents": 0,
+            "closingCents": 9000,
+            "realClosingCents": 9000
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 9000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 1000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 1000,
+            "shortfallCents": 0,
+            "closingCents": 8000,
+            "realClosingCents": 8000
+          }
+        ],
+        "retirementOpeningCents": 10000,
+        "retirementOpeningRealCents": 10000,
+        "firstRetirementBaseExpenseCents": 1000,
+        "firstShortfallMonth": null,
+        "firstZeroBalanceMonth": "2026-01",
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 8000,
+        "totalShortfallCents": 0,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P07_detailed_income_recovery",
+      "minimumMilestone": "M5",
+      "input": {
+        "mode": "DETAILED",
+        "initialAssetCents": 10000,
+        "workExpenseCents": 5000,
+        "retirementExpenseCents": 10000,
+        "retirementMonth": "2026-01",
+        "endMonth": "2026-04",
+        "incomeStreams": [
+          {
+            "name": "pension",
+            "type": "PENSION",
+            "amountCents": 20000,
+            "startMonth": "2026-03",
+            "endMonth": null,
+            "priceBasis": "AT_START",
+            "growthBps": 0
+          }
+        ]
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 10000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 10000,
+            "shortfallCents": 0,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 10000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 10000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 20000,
+            "baseOutCents": 10000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 10000,
+            "shortfallCents": 0,
+            "closingCents": 10000,
+            "realClosingCents": 10000
+          },
+          {
+            "month": "2026-04",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 20000,
+            "baseOutCents": 10000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 10000,
+            "shortfallCents": 0,
+            "closingCents": 20000,
+            "realClosingCents": 20000
+          }
+        ],
+        "retirementOpeningCents": 10000,
+        "retirementOpeningRealCents": 10000,
+        "firstRetirementBaseExpenseCents": 10000,
+        "firstShortfallMonth": "2026-02",
+        "firstZeroBalanceMonth": "2026-01",
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 20000,
+        "totalShortfallCents": 10000,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    },
+    {
+      "id": "P08_event_frequencies_and_shock",
+      "minimumMilestone": "M5",
+      "input": {
+        "initialAssetCents": 1000000,
+        "workSavingCents": 0,
+        "retirementExpenseCents": 0,
+        "retirementMonth": "2026-01",
+        "endMonth": "2027-02",
+        "retiredReturnBps": 300,
+        "events": [
+          {
+            "name": "car",
+            "type": "OUTFLOW",
+            "startMonth": "2026-01",
+            "endMonth": "2026-01",
+            "frequency": "ONCE",
+            "amountCents": 100000,
+            "growthBps": 0,
+            "priceBasis": "AT_START",
+            "enabled": true
+          },
+          {
+            "name": "monthly",
+            "type": "OUTFLOW",
+            "startMonth": "2026-02",
+            "endMonth": "2026-03",
+            "frequency": "MONTHLY",
+            "amountCents": 20000,
+            "growthBps": 0,
+            "priceBasis": "AT_START",
+            "enabled": true
+          },
+          {
+            "name": "annual",
+            "type": "INFLOW",
+            "startMonth": "2026-02",
+            "endMonth": "2027-02",
+            "frequency": "ANNUAL",
+            "amountCents": 10000,
+            "growthBps": 500,
+            "priceBasis": "AT_START",
+            "enabled": true
+          },
+          {
+            "name": "disabled",
+            "type": "OUTFLOW",
+            "startMonth": "2026-01",
+            "endMonth": "2026-01",
+            "frequency": "ONCE",
+            "amountCents": 999999,
+            "growthBps": 0,
+            "priceBasis": "AT_START",
+            "enabled": false
+          }
+        ],
+        "shocks": [
+          {
+            "id": "a",
+            "month": "2026-01",
+            "lossBps": 1000,
+            "enabled": true
+          },
+          {
+            "id": "b",
+            "month": "2026-01",
+            "lossBps": 500,
+            "enabled": true
+          }
+        ]
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 1000000,
+            "shockLossCents": 145000,
+            "investmentReturnCents": 2109,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 100000,
+            "paidCents": 100000,
+            "shortfallCents": 0,
+            "closingCents": 757109,
+            "realClosingCents": 757109
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 757109,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1867,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 10000,
+            "eventOutCents": 20000,
+            "paidCents": 20000,
+            "shortfallCents": 0,
+            "closingCents": 748976,
+            "realClosingCents": 748976
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 748976,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1847,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 20000,
+            "paidCents": 20000,
+            "shortfallCents": 0,
+            "closingCents": 730823,
+            "realClosingCents": 730823
+          },
+          {
+            "month": "2026-04",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 730823,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1802,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 732625,
+            "realClosingCents": 732625
+          },
+          {
+            "month": "2026-05",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 732625,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1807,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 734432,
+            "realClosingCents": 734432
+          },
+          {
+            "month": "2026-06",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 734432,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1811,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 736243,
+            "realClosingCents": 736243
+          },
+          {
+            "month": "2026-07",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 736243,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1816,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 738059,
+            "realClosingCents": 738059
+          },
+          {
+            "month": "2026-08",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 738059,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1820,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 739879,
+            "realClosingCents": 739879
+          },
+          {
+            "month": "2026-09",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 739879,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1825,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 741704,
+            "realClosingCents": 741704
+          },
+          {
+            "month": "2026-10",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 741704,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1829,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 743533,
+            "realClosingCents": 743533
+          },
+          {
+            "month": "2026-11",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 743533,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1834,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 745367,
+            "realClosingCents": 745367
+          },
+          {
+            "month": "2026-12",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 745367,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1838,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 747205,
+            "realClosingCents": 747205
+          },
+          {
+            "month": "2027-01",
+            "ageYears": 31,
+            "phase": "RETIRED",
+            "openingCents": 747205,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1843,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 749048,
+            "realClosingCents": 749048
+          },
+          {
+            "month": "2027-02",
+            "ageYears": 31,
+            "phase": "RETIRED",
+            "openingCents": 749048,
+            "shockLossCents": 0,
+            "investmentReturnCents": 1847,
+            "baseInCents": 0,
+            "baseOutCents": 0,
+            "eventInCents": 10500,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 0,
+            "closingCents": 761395,
+            "realClosingCents": 761395
+          }
+        ],
+        "retirementOpeningCents": 1000000,
+        "retirementOpeningRealCents": 1000000,
+        "firstRetirementBaseExpenseCents": 0,
+        "firstShortfallMonth": null,
+        "firstZeroBalanceMonth": null,
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 761395,
+        "totalShortfallCents": 0,
+        "totalReturnCents": 25895,
+        "totalShockLossCents": 145000
+      }
+    },
+    {
+      "id": "P09_full_loss",
+      "minimumMilestone": "M5",
+      "input": {
+        "initialAssetCents": 10000,
+        "retirementMonth": "2026-01",
+        "retirementExpenseCents": 1000,
+        "retiredReturnBps": 800,
+        "shocks": [
+          {
+            "id": "x",
+            "month": "2026-01",
+            "lossBps": 10000,
+            "enabled": true
+          }
+        ]
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 10000,
+            "shockLossCents": 10000,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 1000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 1000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 1000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 1000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 0,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 0,
+            "baseOutCents": 1000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 0,
+            "shortfallCents": 1000,
+            "closingCents": 0,
+            "realClosingCents": 0
+          }
+        ],
+        "retirementOpeningCents": 10000,
+        "retirementOpeningRealCents": 10000,
+        "firstRetirementBaseExpenseCents": 1000,
+        "firstShortfallMonth": "2026-01",
+        "firstZeroBalanceMonth": "2026-01",
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 0,
+        "totalShortfallCents": 3000,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 10000
+      }
+    },
+    {
+      "id": "P10_growth_price_basis",
+      "minimumMilestone": "M5",
+      "input": {
+        "mode": "DETAILED",
+        "initialAssetCents": 1000000,
+        "workExpenseCents": 10000,
+        "retirementExpenseCents": 15000,
+        "retirementMonth": "2026-02",
+        "endMonth": "2026-04",
+        "inflationBps": 500,
+        "workExpenseGrowthBps": 200,
+        "incomeStreams": [
+          {
+            "name": "salary",
+            "type": "SALARY",
+            "startMonth": "2026-01",
+            "endMonth": "2026-01",
+            "amountCents": 20000,
+            "growthBps": 0,
+            "priceBasis": "AT_START"
+          },
+          {
+            "name": "partner",
+            "type": "SALARY",
+            "startMonth": "2026-02",
+            "endMonth": null,
+            "amountCents": 30000,
+            "growthBps": 1200,
+            "priceBasis": "BASELINE"
+          }
+        ],
+        "events": [
+          {
+            "name": "cost",
+            "type": "OUTFLOW",
+            "startMonth": "2026-02",
+            "endMonth": "2026-04",
+            "frequency": "MONTHLY",
+            "amountCents": 5000,
+            "growthBps": 1200,
+            "priceBasis": "AT_START"
+          }
+        ]
+      },
+      "expected": {
+        "modelVersion": 1,
+        "rows": [
+          {
+            "month": "2026-01",
+            "ageYears": 30,
+            "phase": "WORK",
+            "openingCents": 1000000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 20000,
+            "baseOutCents": 10000,
+            "eventInCents": 0,
+            "eventOutCents": 0,
+            "paidCents": 10000,
+            "shortfallCents": 0,
+            "closingCents": 1010000,
+            "realClosingCents": 1005902
+          },
+          {
+            "month": "2026-02",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 1010000,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 30285,
+            "baseOutCents": 15061,
+            "eventInCents": 0,
+            "eventOutCents": 5000,
+            "paidCents": 20061,
+            "shortfallCents": 0,
+            "closingCents": 1020224,
+            "realClosingCents": 1011961
+          },
+          {
+            "month": "2026-03",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 1020224,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 30572,
+            "baseOutCents": 15122,
+            "eventInCents": 0,
+            "eventOutCents": 5047,
+            "paidCents": 20169,
+            "shortfallCents": 0,
+            "closingCents": 1030627,
+            "realClosingCents": 1018132
+          },
+          {
+            "month": "2026-04",
+            "ageYears": 30,
+            "phase": "RETIRED",
+            "openingCents": 1030627,
+            "shockLossCents": 0,
+            "investmentReturnCents": 0,
+            "baseInCents": 30862,
+            "baseOutCents": 15184,
+            "eventInCents": 0,
+            "eventOutCents": 5095,
+            "paidCents": 20279,
+            "shortfallCents": 0,
+            "closingCents": 1041210,
+            "realClosingCents": 1024413
+          }
+        ],
+        "retirementOpeningCents": 1010000,
+        "retirementOpeningRealCents": 1005902,
+        "firstRetirementBaseExpenseCents": 15061,
+        "firstShortfallMonth": null,
+        "firstZeroBalanceMonth": null,
+        "firstBelowReserveMonth": null,
+        "finalBalanceCents": 1041210,
+        "totalShortfallCents": 0,
+        "totalReturnCents": 0,
+        "totalShockLossCents": 0
+      }
+    }
+  ]
+}
