@@ -57,8 +57,16 @@
 ## 2026-12-16 · GitHub Pages 发布准备
 
 - 检查 PWA 源码：Vite PWA manifest 使用 `display: standalone`，含 192、512、maskable 图标；iOS `apple-touch-icon` 已配置；生产代码注册 Service Worker。Workbox 预缓存构建 JS/CSS/HTML/PNG/SVG/WOFF2，路由使用 hash。
-- 检查 Git：当前项目没有 `.git` 仓库或 remote；GitHub 连接器也未找到 `freedom-spec` 仓库，因此还没有线上 URL。
+- 检查 Git：工作目录没有可用的原生 Git 元数据；已在项目内 `.tmp/freedom-publish.git` 建立隔离的临时发布仓库，连接用户指定的 `nyb1126/freedom-personal-finance`。
 - 新增 `.github/workflows/pages.yml`：推送 main/master 时运行类型检查、Lint、单元测试、Chromium E2E，按 GitHub 仓库名生成 Vite `APP_BASE`，校验 Pages 路径后上传部署。新增 `public/.nojekyll`。
 - README 加入建仓库、启用 Pages Actions、首次发布、iPhone 添加到主屏幕、离线试用及更新步骤；注明 Pages 是公开网站且不能提交个人账本数据。
-- 实测 `APP_BASE=/freedom-personal-finance/ npm run build` 等价 PowerShell 构建：成功；`node scripts/check-base.mjs dist /freedom-personal-finance/` 通过。未运行 GitHub Actions（尚无 remote），未执行 iPhone 真机测试。
-- 当前阻塞：需要用户的 GitHub 仓库 owner/name（或创建并授权目标仓库）后，才能推送源码和生成实际 HTTPS 地址。GitHub Free 可用公开仓库及 github.io 域名；实际费用/免费计划说明见 README 官方链接。
+- 实测 `APP_BASE=/freedom-personal-finance/ npm run build` 等价 PowerShell 构建：成功；`node scripts/check-base.mjs dist /freedom-personal-finance/` 通过。
+- 用户提供现有公开仓库 `https://github.com/nyb1126/freedom-personal-finance.git` 并完成 GitHub CLI 设备授权；提交 `ca1e9c18b9f6b71a6c607846cee0c1d5949dbcc8` 推送到 `main`。提交仅包含应用源码和部署说明，没有数据库、账本、依赖缓存或构建产物。
+- GitHub Actions 部署运行 `49703333092` 的 build 与 deploy job 均成功。发布站点为 <https://nyb1126.github.io/freedom-personal-finance/>；Pages 已启用 HTTPS。浏览器打开生产 URL，显示应用初始化页和恢复入口。
+- Pages 工作流的实际 CI 结果：npm ci、typecheck、lint、Vitest、Chromium E2E、Pages 子路径生产构建、上传和部署均通过。
+- iPhone Safari 主屏幕安装、首次离线缓存完成后的飞行模式重启，以及本地数据库恢复仍需真机人工核验；自动化 WebKit 测试不能代替真机核验。
+- 本次发布使用的 GitHub CLI OAuth 凭据保存在项目 `.tmp` 配置中，已由用户明确授权用于推送；待最终验证完毕后清理登录配置。
+
+### 下一步
+
+在 iPhone Safari 打开生产 URL 并添加到主屏幕；联网完成首次加载后，按 README 步骤核验离线使用和数据恢复。软件更新不会主动清理同源 IndexedDB，但使用前仍应定期导出加密备份。
