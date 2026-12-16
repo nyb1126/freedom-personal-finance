@@ -23,6 +23,34 @@ export class LedgerService {
   async snapshotItems() {
     return this.db.all('snapshotItems')
   }
+  async accountHistory(accountId: string) {
+    const [items, snapshots, heads] = await Promise.all([
+      this.db.t('snapshotItems').where('accountId').equals(accountId).toArray(),
+      this.db.all('snapshots'),
+      this.db.all('snapshotHeads'),
+    ])
+    const snapshotsById = new Map(snapshots.map((snapshot) => [snapshot.id, snapshot]))
+    const headsById = new Map(heads.map((head) => [head.id, head]))
+    return items
+      .flatMap((item) => {
+        const snapshot = snapshotsById.get(item.snapshotId)
+        const head = snapshot ? headsById.get(snapshot.headId) : undefined
+        return snapshot && head
+          ? [
+              {
+                ...item,
+                month: snapshot.month,
+                revision: snapshot.revision,
+                state: snapshot.state,
+                reason: snapshot.reason,
+                deleted: head.deleted,
+                currentRevision: !head.deleted && head.activeRevision === snapshot.revision,
+              },
+            ]
+          : []
+      })
+      .sort((a, b) => b.month.localeCompare(a.month) || b.revision - a.revision)
+  }
   async snapshotData(month: string) {
     const h = await this.household()
     if (!h) throw new Error('账本不存在')

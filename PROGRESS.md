@@ -65,8 +65,38 @@
 - GitHub Actions 部署运行 `49703333092` 的 build 与 deploy job 均成功。发布站点为 <https://nyb1126.github.io/freedom-personal-finance/>；Pages 已启用 HTTPS。浏览器打开生产 URL，显示应用初始化页和恢复入口。
 - Pages 工作流的实际 CI 结果：npm ci、typecheck、lint、Vitest、Chromium E2E、Pages 子路径生产构建、上传和部署均通过。
 - iPhone Safari 主屏幕安装、首次离线缓存完成后的飞行模式重启，以及本地数据库恢复仍需真机人工核验；自动化 WebKit 测试不能代替真机核验。
-- 本次发布使用的 GitHub CLI OAuth 凭据保存在项目 `.tmp` 配置中，已由用户明确授权用于推送；待最终验证完毕后清理登录配置。
+- 本次发布使用的 GitHub CLI OAuth 凭据仅用于上述推送；部署和后续 CI 核验结束后已撤销 OAuth token，并删除项目 `.tmp/gh-config` 登录配置。GitHub CLI 下载和临时发布仓库仍留在项目 `.tmp`，未写入 C 盘。
+- 发布结果记录提交 `cdb6e71464a46fd33777c0e8cf6917d87ed1ee82` 已推送。该提交触发的 CI 和 Pages 工作流运行 `49704352110`、`49704352337` 均已成功。
 
 ### 下一步
 
 在 iPhone Safari 打开生产 URL 并添加到主屏幕；联网完成首次加载后，按 README 步骤核验离线使用和数据恢复。软件更新不会主动清理同源 IndexedDB，但使用前仍应定期导出加密备份。
+
+## 2026-12-16 · 账户管理与历史可见性
+
+### 已完成
+
+- 资产/负债列表直接提供“编辑”和“删除”操作；支持按名称排序，并在列表中显示机构名称。
+- 根据快照、收支、储蓄目标引用禁用硬删除并解释停用路径；服务层仍对引用关系做事务内最终校验，保留历史数据保护。
+- 账户编辑页明确说明可修改范围及停用前余额必须为零；新增账户最近修改时间和账户历史快照列表（含版本、历史名称、归属、余额与版本状态）。
+- 无历史引用的账户可经二次确认硬删除；已有引用的账户只能停用。收支、规划、目标与家庭资料现有的编辑入口继续使用各自服务校验；正式快照仍通过显式修订保存，避免改写历史。
+- 增加账户编辑/历史快照与无引用账户删除的集成/E2E 覆盖。
+
+### 实际执行与结果
+
+| 命令 | 结果 |
+|---|---|
+| `. .\\scripts\\enter.ps1; node --version; npm run typecheck` | 通过；项目内 Node v24.24.0 |
+| `. .\\scripts\\enter.ps1; node --version; npm run lint` | 通过 |
+| `. .\\scripts\\enter.ps1; node --version; npm run test` | 5 个测试文件、31 项通过 |
+| `. .\\scripts\\enter.ps1; npm run build` | 通过；有既存的大型 ECharts/Excel 分包警告 |
+| `. .\\scripts\\enter.ps1; npm run test:e2e` | Chromium 11 项通过，包括账户编辑、历史显示和删除 |
+
+### 待处理与限制
+
+- 真实 iPhone 上的账户操作和安装更新仍未人工核验；基于快照的账户硬删除规则不允许绕过。
+- 推送本次提交后会由 GitHub Actions 自动发布；手机端需要联网接受 PWA 更新。此次自动化检查未覆盖真实 iPhone Safari。
+
+### 下一步
+
+等待本次 Pages 工作流完成后，从已安装的 PWA 接受更新；首次在真实账本操作前先导出加密备份，并在真实 iPhone 上核验账户新增、编辑、删除及历史保护。

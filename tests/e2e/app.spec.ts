@@ -30,6 +30,25 @@ test('账户录入与收支在刷新后保留', async ({ page }) => {
   await page.getByRole('button', { name: '确认本月完整' }).click()
   await expect(page.getByText('已确认', { exact: true })).toBeVisible()
 })
+test('账户可从资产列表编辑并删除无历史引用的记录', async ({ page }) => {
+  await initialize(page)
+  await page.getByRole('link', { name: '添加账户' }).first().click()
+  await page.getByLabel('账户名称').fill('待维护账户')
+  await page.getByLabel('余额', { exact: true }).fill('850.35')
+  await page.getByRole('button', { name: '保存账户' }).click()
+
+  const row = page.getByRole('row', { name: /待维护账户/ })
+  await row.getByRole('link', { name: '编辑' }).click()
+  await expect(page.getByRole('heading', { name: '编辑账户' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '账户历史快照' })).toBeVisible()
+  await page.getByLabel('账户名称').fill('已编辑账户')
+  await page.getByRole('button', { name: '保存账户' }).click()
+  await expect(page.getByRole('row', { name: /已编辑账户/ })).toBeVisible()
+
+  page.once('dialog', (dialog) => dialog.accept())
+  await page.getByRole('row', { name: /已编辑账户/ }).getByRole('button', { name: '删除' }).click()
+  await expect(page.getByText('暂无匹配账户')).toBeVisible()
+})
 test('移动布局与金额隐藏', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 })
   await initialize(page)

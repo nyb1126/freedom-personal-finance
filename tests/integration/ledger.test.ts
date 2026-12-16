@@ -76,13 +76,29 @@ describe('账本事务', () => {
     await expect(ledger.snapshot('2026-02', [], 'FINAL', 0, null)).rejects.toThrow()
     const first = await ledger.snapshot('2026-02', [item], 'FINAL', 0, null)
     const updated = await ledger.saveAccount(
-      { ...a, balanceCents: 120000, ownerType: 'HOUSEHOLD', ownerMemberId: null },
+      {
+        ...a,
+        name: '修改后的账户名',
+        balanceCents: 120000,
+        ownerType: 'HOUSEHOLD',
+        ownerMemberId: null,
+      },
       a.updatedAt,
     )
     const old = (await db.all('snapshotItems')).find((i) => i.snapshotId === first.id)!
     expect(old.balanceCents).toBe(90000)
+    expect(old.nameAtSnapshot).toBe('测试账户')
     expect(old.ownerMemberId).toBe(member)
     expect((await db.t('accounts').get(updated.id))?.balanceCents).toBe(120000)
+    const history = await ledger.accountHistory(a.id)
+    expect(history).toHaveLength(1)
+    expect(history[0]).toMatchObject({
+      nameAtSnapshot: '测试账户',
+      balanceCents: 90000,
+      ownerMemberId: member,
+      currentRevision: true,
+      deleted: false,
+    })
     await expect(ledger.deleteAccount(a.id, updated.updatedAt)).rejects.toThrow()
     await expect(ledger.snapshot('2026-02', [item], 'FINAL', 1, null)).rejects.toThrow()
     await ledger.snapshot('2026-02', [item], 'FINAL', 1, '核对修订')
@@ -90,6 +106,11 @@ describe('账本事务', () => {
       '其他窗口',
     )
     expect(await db.all('snapshots')).toHaveLength(2)
+  })
+  it('没有任何关联的账户可安全永久删除', async () => {
+    const a = await ledger.saveAccount(account())
+    await ledger.deleteAccount(a.id, a.updatedAt)
+    expect(await db.t('accounts').get(a.id)).toBeUndefined()
   })
   it('快照失败回滚且预览不回写', async () => {
     const a = await ledger.saveAccount(account()),

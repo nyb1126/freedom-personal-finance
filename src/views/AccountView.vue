@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, computed, ref } from 'vue'
+import { reactive, computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAppStore } from '../stores/app'
 import { ledger } from '../services/ledger.service'
@@ -36,6 +36,25 @@ const f = reactive({
 })
 const { reset } = useUnsaved(() => f)
 const error = ref('')
+const history = ref<Awaited<ReturnType<typeof ledger.accountHistory>>>([])
+const historyError = ref('')
+const hasReferences = computed(
+  () =>
+    !!original &&
+    (data.value.snapshots.some((snapshot) => snapshot.expectedAccountIds.includes(original.id)) ||
+      data.value.cashflows.some(
+        (flow) => flow.fromAccountId === original.id || flow.toAccountId === original.id,
+      ) ||
+      data.value.goalAllocations.some((allocation) => allocation.accountId === original.id)),
+)
+onMounted(async () => {
+  if (!original) return
+  try {
+    history.value = await ledger.accountHistory(original.id)
+  } catch {
+    historyError.value = '账户历史暂时无法读取，请返回后重试。'
+  }
+})
 function categoryChange() {
   const d = categories[f.category]
   f.retirementEligible = d[2]
@@ -77,7 +96,11 @@ async function save() {
   }
 }
 async function close() {
-  if (original && window.confirm('停用此账户？余额必须先核对为零，历史记录会保留。')) {
+  if (original && original.balanceCents !== 0) {
+    error.value = '停用前请先核对余额，将余额改为 0 并保存后再停用。'
+    return
+  }
+  if (original && window.confirm('停用此账户？历史记录会保留。')) {
     if (await app.run(() => ledger.closeAccount(original.id, original.updatedAt), '已停用')) {
       reset()
       await router.push('/assets')
@@ -85,6 +108,10 @@ async function close() {
   }
 }
 async function remove() {
+  if (hasReferences.value) {
+    error.value = '账户已有历史快照、收支或目标引用，只能停用，不能永久删除。'
+    return
+  }
   if (original && window.confirm('永久删除此账户？仅无历史引用的账户可删除。')) {
     if (await app.run(() => ledger.deleteAccount(original.id, original.updatedAt), '已删除')) {
       reset()
@@ -97,12 +124,16 @@ async function remove() {
   <div class="page-head">
     <div>
       <div class="eyebrow">ACCOUNT</div>
-      <h1>{{ isNew ? '添加账户' : '账户详情' }}</h1>
+      <h1>{{ isNew ? '添加账户' : '编辑账户' }}</h1>
     </div>
     <RouterLink to="/assets" class="button">返回资产</RouterLink>
   </div>
   <div v-if="!isNew && !original" class="empty">记录不存在</div>
   <form v-else class="panel stack" @submit.prevent="save">
+    <p v-if="original" class="hint">
+      修改只影响当前账户资料。已保存的历史快照会保留当时的余额、类别和归属。
+      <span>最近修改：{{ new Date(original.updatedAt).toLocaleString('zh-CN') }}</span>
+    </p>
     <div class="form-grid">
       <label>账户名称<input v-model.trim="f.name" required maxlength="60" /></label>
       <label
@@ -176,7 +207,49 @@ async function remove() {
     <div class="actions">
       <button class="primary" :disabled="app.busy">保存账户</button
       ><button v-if="original?.active" type="button" @click="close">停用账户</button
-      ><button v-if="original" type="button" class="danger" @click="remove">删除</button>
+      ><button
+        v-if="original"
+        type="button"
+        class="danger"
+        :disabled="app.busy || hasReferences"
+        :title="hasReferences ? '有历史关联的账户不能永久删除' : '永久删除账户'"
+        @click="remove"
+      >
+        永久删除
+      </button>
     </div>
+    <p v-if="original?.active && original.balanceCents !== 0" class="muted small">
+      停用前请先核对余额并将其保存为 0。已有历史引用的账户会保留记录，只能停用。
+    </p>
+    <p v-else-if="hasReferences" class="muted small">
+      该账户已有历史引用，保留了删除入口的限制。需要移除时请停用账户，以免历史报表失真。
+    </p>
   </form>
+  <section v-if="original" class="panel">
+    <h2>账户历史快照</h2>
+    <p class="muted small">快照展示结账当时保存的数据；修改当前账户不会改写这些历史记录。</p>
+    <p v-if="historyError" class="error" role="alert">{{ historyError }}</p>
+    <div v-else-if="history.length" class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>月份</th><th>版本</th><th>账户名称</th><th>归属</th><th>余额</th><th>状态</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in history" :key="item.id">
+            <td>{{ item.month }}</td>
+            <td>v{{ item.revision }}</td>
+            <td>{{ item.nameAtSnapshot }}</td>
+            <td>{{ item.ownerType === 'HOUSEHOLD' ? '家庭共有' : data.members.find((m) => m.id === item.ownerMemberId)?.name ?? '成员已停用' }}</td>
+            <td>{{ app.money(item.balanceCents) }}</td>
+            <td>
+              <span v-if="item.deleted" class="muted">已删除的快照</span>
+              <span v-else-if="item.currentRevision">当前版本 · {{ item.state === 'FINAL' ? '正式' : '预览' }}</span>
+              <span v-else>历史版本 · {{ item.state === 'FINAL' ? '正式' : '预览' }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div v-else class="empty">还没有月末快照。保存月末结账后，这里会显示账户的历史余额。</div>
+  </section>
 </template>
